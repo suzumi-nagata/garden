@@ -87,12 +87,15 @@ article,
   h4 {
     font-size: 1.1rem;
   }
-  // The image optimizer emits intrinsic width/height on <img> for CLS. Base
-  // Quartz only sets `max-width: 100%`, which would shrink the width while
-  // leaving the attribute height fixed and distort the image.
-  img {
-    height: auto;
-  }
+}
+
+// The image optimizer emits intrinsic width/height on <img> for CLS. Base
+// Quartz only sets `max-width: 100%`, which would shrink the width while
+// leaving the attribute height fixed and distort the image. This has to be
+// global: custom page bodies (e.g. the book page) and component surfaces are
+// not always wrapped in `article` or `.popover-inner`.
+img {
+  height: auto;
 }
 
 // Entry titles on folder/tag listing pages (v4's global h3 rule reached these)
@@ -402,5 +405,48 @@ article {
     margin-right: 0.5rem; // Reduced space between back-to-blog and search
     padding: 0.6rem 0.8rem; // Slightly smaller padding
     font-size: 0.85rem;
+  }
+}
+
+// "Read as a book" button on the grimoire index (component: plugins/grimoire-book)
+.grimoire-book-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: fit-content;
+  margin: 0.25rem 0 1.75rem;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--darkgray) !important;
+  text-decoration: none !important;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--tertiary), transparent 65%);
+  background-color: color-mix(in srgb, var(--tertiary), transparent 92%);
+  transition: all 0.25s ease;
+
+  &:hover {
+    border-color: var(--tertiary);
+    background-color: color-mix(in srgb, var(--tertiary), transparent 86%);
+    box-shadow: 0 0 15px color-mix(in srgb, var(--tertiary), transparent 82%);
+    transform: translateY(-1px);
+  }
+}
+
+// The grimoire's article link styling adds a dotted underline and strips
+// backgrounds from internal links; put the book button back on top of it.
+:root body[data-slug^="srs-grimoire/"] article .grimoire-book-cta a.grimoire-book-button {
+  border: 1px solid color-mix(in srgb, var(--tertiary), transparent 65%);
+  border-radius: 10px;
+  padding: 0.55rem 0.9rem;
+  background-color: color-mix(in srgb, var(--tertiary), transparent 92%);
+  line-height: inherit;
+  text-decoration: none !important;
+
+  &:hover {
+    border-color: var(--tertiary);
+    background-color: color-mix(in srgb, var(--tertiary), transparent 86%);
+    box-shadow: 0 0 15px color-mix(in srgb, var(--tertiary), transparent 82%);
+    transform: translateY(-1px);
   }
 }

@@ -8,6 +8,8 @@ tags:
   - transgender
 ---
 
+<div class="grimoire-book-cta"><a class="grimoire-book-button" href="srs-grimoire/book">📖 Read the whole Grimoire in one page</a></div>
+
 > **[ 📜 Entry ]** 000 - The Prologue
 >
 > **[ 🌙 Phase ]** Gathering the Reagents

@@ -141,6 +141,11 @@ plugins:
     layout:
       position: afterBody
       priority: 10
+  - source: ./plugins/grimoire-book
+    enabled: true
+    options:
+      title: The whole SRS grimoire
+    order: 100
   - source: ./plugins/image-optimizer
     enabled: true
     options:
