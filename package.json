@@ -19,6 +19,9 @@
     "test": "tsx --test",
     "profile": "0x -D prof ./quartz/bootstrap-cli.mjs build --concurrency=1",
     "install-plugins": "npx tsx ./quartz/plugins/loader/install-plugins.ts",
+    "book": "tsx --tsconfig tools/book/tsconfig.json tools/book/cli.tsx",
+    "book:check": "tsc -p tools/book/tsconfig.json --noEmit",
+    "book:test": "tsx --test tools/book/core/*.test.ts",
     "prebuild": "npm run install-plugins",
     "changeset": "changeset",
     "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts --no-audit --no-fund"
@@ -129,12 +132,15 @@
     "@types/hast": "^3.0.4",
     "@types/node": "^26.6.11",
     "@types/pretty-time": "^1.1.5",
+    "@types/react": "^19.3.0",
     "@types/semver": "^7.7.1",
     "@types/source-map-support": "^0.5.10",
     "@types/ws": "^8.18.1",
     "@types/yargs": "^17.0.35",
     "esbuild": "^0.28.2",
+    "ink": "^8.0.0",
     "prettier": "^3.8.1",
+    "react": "^19.3.1",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2"
   }
