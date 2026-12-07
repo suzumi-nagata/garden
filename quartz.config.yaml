@@ -53,6 +53,7 @@ configuration:
         textHighlight: "#b3aa0288"
   links:
     markdownLinkResolution: shortest
+    lazyLoad: true
   contentIndex:
     enableSiteMap: true
     enableRSS: true
@@ -92,10 +93,7 @@ plugins:
   - source: "@quartz-community/obsidian-flavored-markdown"
     enabled: true
     options:
-      enableInHtmlEmbed: false
       enableCheckbox: true
-      mermaid: true
-      diagramRenderer: pele
       # CommonMark soft breaks: a single newline renders as a space, so
       # hard-wrapped source (e.g. 90-col Emacs fill) flows as one paragraph.
       # The legacy default mirrors Obsidian and renders each newline as <br>.
@@ -158,8 +156,6 @@ plugins:
   - source: "@quartz-community/roam"
     enabled: false
     order: 92
-  - source: "@quartz-community/quartz-fonts"
-    enabled: true
   - source: "@quartz-themes/core"
     enabled: false
     options:
@@ -188,6 +184,8 @@ plugins:
     enabled: true
   - source: "@quartz-community/explorer"
     enabled: true
+    options:
+      folderDefaultState: open
     layout:
       position: left
       priority: 50

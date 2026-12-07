@@ -7,10 +7,10 @@ Local Quartz transformer that optimizes images at build time.
 - Leaves the Markdown untouched: keep writing `![[photo.png]]` or
   `![alt](images/photo.png)`. The emitted `<img src>` is rewritten to the
   generated `.webp`.
-- Adds `loading="lazy"`, `decoding="async"` and intrinsic `width`/`height`
-  (author-specified image dimensions are preserved).
-- External images and Quartz static assets are not touched, but they still get
-  lazy loading.
+- Adds `decoding="async"` and intrinsic `width`/`height` (author-specified
+  image dimensions are preserved).
+- External images and Quartz static assets are not converted, but the built-in
+  `configuration.links.lazyLoad` setting still lazy-loads them.
 - Processed files are cached in `.quartz-cache/image-optimizer/`.
 
 Options (in `quartz.config.yaml`):

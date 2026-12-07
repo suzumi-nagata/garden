@@ -5,8 +5,9 @@
 // pointing at the original PNG/JPEG; this transformer rewrites the emitted
 // <img src> to the generated WebP and writes that WebP into `public/`.
 //
-// Also adds `loading="lazy"`, `decoding="async"` and intrinsic width/height
-// (unless the author explicitly sized the image).
+// Also adds `decoding="async"` and intrinsic width/height (unless the author
+// explicitly sized the image). Lazy loading comes from the built-in
+// `configuration.links.lazyLoad` setting instead of this plugin.
 //
 // `dist/` is committed as the plugin source; there is no build step.
 
@@ -176,7 +177,6 @@ const ImageOptimizer = (opts = {}) => {
 
           eachImage(tree, (node) => {
             node.properties ??= {}
-            if (node.properties.loading === undefined) node.properties.loading = "lazy"
             if (node.properties.decoding === undefined) node.properties.decoding = "async"
 
             const src = node.properties.src

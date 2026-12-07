@@ -1,28 +1,20 @@
 /**
- * Explorer defaults for the garden:
+ * Explorer expand/collapse-all control for the garden.
  *
- *   1. A reader who has never touched the explorer gets the whole tree: open
- *      on desktop (upstream already leaves it that way) with every folder
- *      expanded. A phone still gets the explorer hidden — the drawer is
- *      opened by tapping the hamburger — but its folders are expanded too.
- *      Folders the reader has folded stay folded: an explicit entry in the
- *      explorer's own `fileTree` store always wins over the default, so this
- *      only changes what a *fresh* browser sees.
- *   2. An expand/collapse-all button — next to the "Explorer" title on
- *      desktop, in the drawer's top-right corner on mobile — which writes the
- *      resulting state to that same store, so it survives navigation exactly
- *      like folding a single folder does.
+ * The explorer itself now handles the default-open tree
+ * (`folderDefaultState: open` in quartz.config.yaml) and the mobile drawer's
+ * boot state, so this plugin only adds the bulk fold control:
  *
- * The upstream explorer renders its tree into the DOM on every nav and treats
- * any folder without a saved entry as collapsed, so the default is applied to
- * the rendered tree rather than by seeding the store up front: a
- * MutationObserver on the explorer re-runs the fix-up in the same task the
- * tree is written in, i.e. before the browser paints it.
+ *   - next to the "Explorer" title on desktop,
+ *   - in the drawer's top-right corner on mobile.
  *
- * The button is injected for the same reason — the markup the explorer ships
- * has no place to put it — and is re-injected whenever a SPA navigation morphs
- * the page (micromorph compares children by index, so an extra node does not
- * survive it).
+ * It writes the resulting state to the explorer's own `fileTree` store, so it
+ * survives navigation exactly like folding a single folder does.
+ *
+ * The markup the explorer ships has no place to put the button, so it is
+ * injected into the rendered tree and re-injected whenever a SPA navigation
+ * morphs the page (micromorph compares children by index, so an extra node
+ * does not survive it).
  */
 const script = `
 (() => {
@@ -32,11 +24,7 @@ const script = `
 
   // Where the explorer keeps per-folder fold state: [{ path, collapsed }, ...]
   const STORAGE_KEY = "fileTree"
-  // Where the explorer keeps the tree's scroll position across navigations
-  const SCROLL_KEY = "explorerScrollTop"
   const TOGGLE_CLASS = "explorer-expand-toggle"
-  // Holds the mobile drawer shut while the explorer is still booting
-  const BOOT_CLASS = "explorer-booting"
   const LABELS = {
     expand: "Expand all folders",
     collapse: "Collapse all folders",
@@ -66,7 +54,7 @@ const script = `
   }
 
   // Only folders the explorer has actually rendered: the <template> it clones
-  // from holds a .folder-container too, but no data-folderpath until cloned.
+  // from holds a .folder-container too, but the path is set on the clone.
   const foldersOf = (explorer) => {
     const folders = []
     for (const container of explorer.querySelectorAll(".folder-container[data-folderpath]")) {
@@ -108,49 +96,6 @@ const script = `
     }
     writeSaved(saved)
     syncToggles(explorer)
-  }
-
-  // Folders without a saved entry open here, which is what makes a fresh
-  // browser show the whole tree. Only ever opens: the explorer has already run
-  // its own "open the folders on the way to this page" rule by now, so a
-  // folder is collapsed only because it was saved that way.
-  //
-  // The explorer inserts the rendered tree collapsed and its stylesheet
-  // animates the unfold (grid-template-rows 0fr -> 1fr, plus the chevron
-  // rotation) over 0.3s. Adding the open class after insertion therefore restarts
-  // that animation on every navigation for every folder without saved state,
-  // which reads as the tree flickering open as the page changes. Run the
-  // default open with transitions disabled and flush the resulting styles
-  // before restoring them, so the folders simply appear open.
-  const applyDefaultOpen = (explorer) => {
-    const saved = readSaved()
-    const toOpen = []
-    for (const folder of foldersOf(explorer)) {
-      if (!saved.has(folder.path) && !isOpen(folder)) toOpen.push(folder.outer)
-    }
-    if (toOpen.length === 0) return false
-    explorer.classList.add("explorer-applying-defaults")
-    try {
-      for (const outer of toOpen) outer.classList.add("open")
-      void explorer.offsetHeight
-    } finally {
-      explorer.classList.remove("explorer-applying-defaults")
-    }
-    return true
-  }
-
-  // The explorer restores its saved scroll position immediately after
-  // rebuilding the tree, while these folders are still collapsed. The list is
-  // too short at that point, so the restore clamps to the top and is never
-  // retried. Re-apply it once the opened folders (and the toggle button that
-  // changes the header height) have settled, so the tree stays where the
-  // reader left it.
-  const restoreScroll = (explorer) => {
-    const ul = explorer.querySelector(".explorer-ul")
-    if (!ul) return
-    const top = parseInt(sessionStorage.getItem(SCROLL_KEY) || "", 10)
-    if (!Number.isFinite(top)) return
-    ul.scrollTop = top
   }
 
   const buildToggle = (explorer, variant) => {
@@ -196,42 +141,7 @@ const script = `
 
   const refresh = (explorer) => {
     addToggles(explorer)
-    const opened = applyDefaultOpen(explorer)
     syncToggles(explorer)
-    // applyDefaultOpen must finish first; syncToggles can change the header
-    // height, so the scroll restore waits until both have run.
-    if (opened) restoreScroll(explorer)
-  }
-
-  // The server-rendered explorer carries no collapsed class, and the only
-  // thing keeping its mobile drawer hidden before the explorer's script runs
-  // is the hide-until-loaded display:none guard. When that script removes
-  // the guard it collapses the drawer in the same task — but the explorer's
-  // stylesheet also establishes its slide transition (transform 0 -> -100vw,
-  // 200ms) the first time it applies, so on a cold load the drawer is painted
-  // open for a frame and then animates shut. That reads as a flicker to a
-  // first-time reader.
-  //
-  // Add the boot class before any of that: the stylesheet pins the drawer
-  // off-screen with transitions disabled until the explorer has published its
-  // own state. Then release it, handing the drawer back to the explorer so
-  // opening and closing keep their animations.
-  const boot = (explorer) => {
-    if (explorer.classList.contains(BOOT_CLASS)) return
-    explorer.classList.add(BOOT_CLASS)
-    const release = () => {
-      const button = explorer.querySelector(".mobile-explorer")
-      if (button && button.classList.contains("hide-until-loaded")) {
-        requestAnimationFrame(release)
-        return
-      }
-      // The guard is removed in the same task that collapses the drawer;
-      // wait two frames so that state is in place before transitions return.
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => explorer.classList.remove(BOOT_CLASS))
-      })
-    }
-    requestAnimationFrame(release)
   }
 
   const watched = new WeakSet()
@@ -248,7 +158,6 @@ const script = `
   // buttons) and on every tree the explorer renders.
   const init = () => {
     for (const explorer of document.querySelectorAll(".explorer")) {
-      boot(explorer)
       watch(explorer)
       refresh(explorer)
     }
@@ -261,22 +170,6 @@ const script = `
 
 const css = `
 /* Expand/collapse-all control for the explorer (plugin: explorer-defaults). */
-.explorer-applying-defaults .folder-outer,
-.explorer-applying-defaults .folder-icon {
-  transition: none !important;
-}
-
-/* While the explorer is booting, the mobile drawer stays shut. Without this,
-   its first stylesheet application can paint it open and then animate it
-   closed before the explorer's own script has decided its state. */
-@media all and (max-width: 800px) {
-  .explorer.explorer-booting > .explorer-content {
-    transform: translateX(-100vw) !important;
-    visibility: hidden !important;
-    transition: none !important;
-  }
-}
-
 .explorer-header {
   display: flex;
   align-items: center;

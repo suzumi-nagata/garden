@@ -1,7 +1,7 @@
 {
   "name": "@suzumi-nagata/quartz-explorer-defaults",
   "version": "1.0.0",
-  "description": "Open the explorer tree (and every folder) by default, plus an expand/collapse-all control",
+  "description": "Expand/collapse-all control for the explorer",
   "type": "module",
   "main": "./dist/index.js",
   "exports": {
@@ -25,7 +25,7 @@
   "quartz": {
     "name": "explorer-defaults",
     "displayName": "Explorer Defaults",
-    "description": "Opens the explorer tree by default and adds an expand/collapse-all button",
+    "description": "Adds an expand/collapse-all button to the explorer",
     "category": "component",
     "version": "1.0.0",
     "quartzVersion": ">=5.0.0",
@@ -36,7 +36,7 @@
       "ExplorerDefaults": {
         "name": "ExplorerDefaults",
         "displayName": "Explorer Defaults",
-        "description": "Default-open explorer tree and expand/collapse-all control (renders nothing)",
+        "description": "Expand/collapse-all control (renders nothing)",
         "version": "1.0.0",
         "defaultPosition": "left",
         "defaultPriority": 110

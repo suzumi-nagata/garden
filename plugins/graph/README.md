@@ -1,16 +1,14 @@
 # Graph (local patch)
 
-A copy of `@quartz-community/graph` with three small fixes:
+A copy of `@quartz-community/graph` 1.0.11 with two small fixes:
 
-1. The current page slug is read from `<body data-slug>` instead of the URL
-   pathname. Folder landing URLs end in `/`, which the original normalizer
-   turns into `folder` while the content index key is `folder/`, so the local
-   graph on a folder landing showed only the current node.
-2. Theme variables are read from `document.body` instead of
+1. Theme variables are read from `document.body` instead of
    `document.documentElement`, so body-scoped page themes (like the grimoire's
    moss and plum) colour the graph.
-3. Link lines use `--graph-link`, falling back to `--gray`, so connections are
-   visible on parchment instead of vanishing into `--lightgray`.
+2. Link lines use `--graph-link`, falling back to `--lightgray`, so
+   connections are visible on parchment instead of vanishing into `--lightgray`.
 
-The component code is otherwise untouched. Re-copy `dist/index.js` from a newer
-community release and re-apply those three replacements when upgrading.
+The folder-index slug fix that used to be patch 1 is upstream since graph
+1.0.7, which reads the current page from `<body data-slug>` itself. The
+component code is otherwise untouched. Re-copy `dist/` from a newer community
+release and re-apply those two replacements when upgrading.
